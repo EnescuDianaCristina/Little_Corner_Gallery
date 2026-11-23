@@ -54,6 +54,15 @@ export default function PhotoPage() {
     }
   }
 
+  async function handleUpdate(id, changes) {
+    try {
+      const actualizata = await updatePoza(id, changes);
+      setPhoto((prev) => prev.map((p) => (p.id === id ? actualizata : p)));
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   const favoriteCount = photo.filter((p) => p.favorit).length;
 
   return (
@@ -86,6 +95,7 @@ export default function PhotoPage() {
             photo={photo}
             onToggleFavorit={handleToggleFavorit}
             onDelete={handleDelete}
+            onUpdate={handleUpdate}
           />
         )}
       </section>

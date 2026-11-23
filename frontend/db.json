@@ -23,12 +23,6 @@
       "titlu": "Mountain_Trip.jpg",
       "favorit": false,
       "vizibilitate": "Public"
-    },
-    {
-      "id": 5,
-      "titlu": "City_Night.png",
-      "favorit": false,
-      "vizibilitate": "Private"
     }
   ]
 }

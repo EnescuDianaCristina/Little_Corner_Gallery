@@ -1,11 +1,75 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ETICHETE_VIZIBILITATE } from "../constants.js";
+import { ETICHETE_VIZIBILITATE, OPTIUNI_VIZIBILITATE } from "../constants.js";
 import styles from "./PhotoCard.module.css";
 
-export default function PhotoCard({ photo, onToggleFavorit, onDelete }) {
+export default function PhotoCard({ photo, onToggleFavorit, onUpdate, onDelete }) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [titlu, setTitlu] = useState(photo.titlu);
+  const [vizibilitate, setVizibilitate] = useState(photo.vizibilitate);
+
   const cardClassName = photo.favorit
     ? `${styles.card} ${styles.done}`
     : styles.card;
+
+  async function handleSave(e) {
+    e.preventDefault();
+    const t = titlu.trim();
+    if (!t) return;
+
+    await onUpdate(photo.id, { titlu: t, vizibilitate });
+    setIsEditing(false);
+  }
+
+  function handleCancel() {
+    setTitlu(photo.titlu);
+    setVizibilitate(photo.vizibilitate);
+    setIsEditing(false);
+  }
+
+  if (isEditing) {
+    return (
+      <li className={cardClassName} data-testid="item" data-id={photo.id}>
+        <form onSubmit={handleSave} className={styles.editForm}>
+          <input
+            type="text"
+            value={titlu}
+            onChange={(e) => setTitlu(e.target.value)}
+            maxLength={100}
+            className={styles.editInput}
+            aria-label="Editează titlul"
+            data-testid="item-edit-title"
+          />
+          <select
+            value={vizibilitate}
+            onChange={(e) => setVizibilitate(e.target.value)}
+            className={styles.editSelect}
+            aria-label="Editează vizibilitatea"
+            data-testid="item-edit-vizibilitate"
+          >
+            {OPTIUNI_VIZIBILITATE.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+          <div className={styles.actions}>
+            <button type="submit" className="btn" data-testid="item-save">
+              Salvează
+            </button>
+            <button
+              type="button"
+              className={styles.btnSecondary}
+              onClick={handleCancel}
+              data-testid="item-cancel"
+            >
+              Anulează
+            </button>
+          </div>
+        </form>
+      </li>
+    );
+  }
 
   return (
     <li className={cardClassName} data-testid="item" data-id={photo.id}>
@@ -32,14 +96,26 @@ export default function PhotoCard({ photo, onToggleFavorit, onDelete }) {
         </div>
       </div>
 
-      <button
-        className="btn-danger"
-        onClick={() => onDelete(photo.id)}
-        aria-label={`Șterge ${photo.titlu}`}
-        data-testid="item-delete"
-      >
-        Șterge
-      </button>
+      <div className={styles.actions}>
+        <button
+          type="button"
+          className={styles.btnEdit}
+          onClick={() => setIsEditing(true)}
+          aria-label={`Editează ${photo.titlu}`}
+          data-testid="item-edit"
+        >
+          Edit
+        </button>
+        <button
+          type="button"
+          className="btn-danger"
+          onClick={() => onDelete(photo.id)}
+          aria-label={`Șterge ${photo.titlu}`}
+          data-testid="item-delete"
+        >
+          Delete
+        </button>
+      </div>
     </li>
   );
 }

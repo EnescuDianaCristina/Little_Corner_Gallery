@@ -69,3 +69,50 @@
   .done .title {
     color: var(--muted);
   }
+
+  .actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btnEdit,
+.btnSecondary {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  border-radius: 16px;
+  padding: 6px 12px;
+  font: 16px sans-serif;
+  cursor: pointer;
+}
+
+.btnEdit:hover,
+.btnSecondary:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.editForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.editInput,
+.editSelect {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.editInput {
+  flex: 1;
+  min-width: 140px;
+}
