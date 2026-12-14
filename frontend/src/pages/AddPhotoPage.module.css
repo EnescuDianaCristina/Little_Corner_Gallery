@@ -1,0 +1,10 @@
+.wrap {
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+}

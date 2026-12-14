@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import PhotoForm from "../components/PhotoForm.jsx";
-import { deletePoza, fetchCategorii, fetchPoza, updatePoza } from "../api.js";
+import { API_URL, deletePoza, fetchCategorii, fetchPoza, updatePoza } from "../api.js";
 import { ETICHETE_VIZIBILITATE } from "../constants.js";
 import styles from "./PhotoDescriptionPage.module.css";
 
@@ -41,6 +41,12 @@ export default function PhotoDescriptionPage() {
     const actualizata = await updatePoza(photo.id, modificari);
     setPhoto(actualizata);
     setEditare(false);
+  }
+
+  function handleCategorieCreated(noua) {
+    setCategorii((prev) =>
+      [...prev, noua].sort((a, b) => a.nume.localeCompare(b.nume, "ro"))
+    );
   }
 
   async function handleDelete() {
@@ -85,6 +91,7 @@ export default function PhotoDescriptionPage() {
             categorii={categorii}
             initial={photo}
             onSubmit={handleSave}
+            onCategorieCreated={handleCategorieCreated}
             submitLabel="Salvează"
             resetDupaSalvare={false}
             arataStatus
@@ -96,6 +103,22 @@ export default function PhotoDescriptionPage() {
       ) : (
         <>
           <h2 data-testid="detail-title">{photo.titlu}</h2>
+
+          {photo.image_url && (
+            <img
+              src={`${API_URL}${photo.image_url}`}
+              alt={photo.titlu}
+              style={{
+                width: "100%",
+                maxHeight: "420px",
+                objectFit: "contain",
+                borderRadius: "10px",
+                marginBottom: "1rem",
+                backgroundColor: "rgba(0, 0, 0, 0.04)",
+              }}
+            />
+          )}
+
           <dl className={styles.fields}>
             <dt>Vizibilitate</dt>
             <dd>

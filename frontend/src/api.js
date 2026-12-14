@@ -18,13 +18,14 @@ export function setUnauthorizedHandler(fn) {
   onUnauthorized = fn;
 }
 
-// Funcție comună: trimite JSON și aruncă eroare dacă răspunsul nu este 2xx
+// Funcție comună: trimite JSON sau FormData și aruncă eroare dacă răspunsul nu este 2xx
 async function request(path, options = {}) {
   const token = getToken();
+  const isFormData = options.body instanceof FormData;
   const res = await fetch(`${API_URL}${path}`, {
     ...options,
     headers: {
-      "Content-Type": "application/json",
+      ...(!isFormData ? { "Content-Type": "application/json" } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },
@@ -72,17 +73,33 @@ export function fetchPoza(id) {
   return request(`/poze/${id}`);
 }
 
+function toPozaFormData(poza) {
+  const fd = new FormData();
+  if (poza.titlu !== undefined) fd.append("titlu", poza.titlu);
+  if (poza.descriere !== undefined) fd.append("descriere", poza.descriere ?? "");
+  if (poza.vizibilitate !== undefined) fd.append("vizibilitate", poza.vizibilitate);
+  if (poza.favorit !== undefined) fd.append("favorit", String(Boolean(poza.favorit)));
+  if (poza.categorie_id !== undefined) {
+    fd.append("categorie_id", poza.categorie_id === null ? "" : String(poza.categorie_id));
+  }
+  if (poza.imagine instanceof File) {
+    fd.append("image", poza.imagine);
+  }
+  return fd;
+}
+
 export function createPoza(poza) {
   return request("/poze", {
     method: "POST",
-    body: JSON.stringify(poza),
+    body: toPozaFormData(poza),
   });
 }
 
 export function updatePoza(id, modificari) {
+  const hasFile = modificari.imagine instanceof File;
   return request(`/poze/${id}`, {
     method: "PATCH",
-    body: JSON.stringify(modificari),
+    body: hasFile ? toPozaFormData(modificari) : JSON.stringify(modificari),
   });
 }
 
@@ -94,4 +111,11 @@ export function deletePoza(id) {
 
 export function fetchCategorii() {
   return request("/categorii");
+}
+
+export function createCategorie(nume) {
+  return request("/categorii", {
+    method: "POST",
+    body: JSON.stringify({ nume }),
+  });
 }

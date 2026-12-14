@@ -1,18 +1,11 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import PhotoList from "../components/PhotoList.jsx";
-import PhotoForm from "../components/PhotoForm.jsx";
-import {
-  createPoza,
-  deletePoza,
-  fetchCategorii,
-  fetchPoze,
-  updatePoza,
-} from "../api.js";
+import { deletePoza, fetchPoze, updatePoza } from "../api.js";
 import styles from "./PhotoPage.module.css";
 
 export default function PhotoPage() {
   const [photo, setPhoto] = useState([]);
-  const [categorii, setCategorii] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -21,13 +14,9 @@ export default function PhotoPage() {
 
     async function load() {
       try {
-        const [datePoze, dateCategorii] = await Promise.all([
-          fetchPoze(),
-          fetchCategorii(),
-        ]);
+        const datePoze = await fetchPoze();
         if (!ignore) {
           setPhoto(datePoze);
-          setCategorii(dateCategorii);
         }
       } catch (err) {
         if (!ignore) setError(err.message);
@@ -42,11 +31,6 @@ export default function PhotoPage() {
       ignore = true;
     };
   }, []);
-
-  async function handleAdd(poza) {
-    const creata = await createPoza(poza);
-    setPhoto((prev) => [creata, ...prev]);
-  }
 
   async function handleToggleFavorit(id) {
     const curenta = photo.find((p) => p.id === id);
@@ -80,10 +64,15 @@ export default function PhotoPage() {
 
   return (
     <div className={styles.grid}>
-      <section className="panel">
-        <h2>Adaugă fotografie</h2>
-        <PhotoForm categorii={categorii} onSubmit={handleAdd} />
-      </section>
+      <Link
+        to="/poze/adauga"
+        className={styles.addBtn}
+        aria-label="Adaugă fotografie"
+        title="Adaugă fotografie"
+        data-testid="add-photo"
+      >
+        +
+      </Link>
 
       <section className="panel">
         <h2>Galeria mea</h2>

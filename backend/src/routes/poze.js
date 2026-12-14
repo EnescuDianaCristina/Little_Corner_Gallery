@@ -1,21 +1,27 @@
 import { Router } from "express";
+import fs from "fs/promises";
+import path from "path";
 import { pool } from "../db.js";
+import { upload } from "../upload.js";
 import { parseId, valideazaPoza } from "../validation.js";
 
 const router = Router();
 
-// Regula de proprietate: fiecare interogare filtrează după req.user.id,
-// adică după id-ul din token, niciodată după un user_id trimis de client.
-
 const SELECT_POZA = `
-  SELECT p.id, p.titlu, p.favorit, p.vizibilitate, p.categorie_id,
-         c.nume AS categorie_nume, p.created_at
+  SELECT p.id, p.titlu, p.descriere, p.image_url, p.favorit, p.vizibilitate,
+         p.categorie_id, c.nume AS categorie_nume, p.created_at
   FROM poze p
   LEFT JOIN categorii c ON c.id = p.categorie_id
 `;
 
 function mapPoza(row) {
   return { ...row, favorit: Boolean(row.favorit) };
+}
+
+async function deleteFileIfExists(relativeUrl) {
+  if (!relativeUrl) return;
+  const filePath = path.join(".", relativeUrl);
+  await fs.unlink(filePath).catch(() => {});
 }
 
 async function getPoza(id, userId) {
@@ -42,6 +48,15 @@ async function loadPoza(req, res) {
   return poza;
 }
 
+async function categorieApartineUtilizatorului(categorieId, userId) {
+  if (categorieId === undefined || categorieId === null) return true;
+  const [rows] = await pool.query(
+    "SELECT id FROM categorii WHERE id = ? AND user_id = ?",
+    [categorieId, userId]
+  );
+  return rows.length > 0;
+}
+
 // GET /poze
 router.get("/", async (req, res) => {
   const [rows] = await pool.query(
@@ -58,29 +73,66 @@ router.get("/:id", async (req, res) => {
 });
 
 // POST /poze
-router.post("/", async (req, res) => {
+router.post("/", upload.single("image"), async (req, res) => {
   const { erori, date } = valideazaPoza(req.body ?? {});
+  if (!req.file) {
+    erori.push("Te rugăm să selectezi o poză.");
+  }
+
   if (erori.length > 0) {
+    if (req.file) await fs.unlink(req.file.path).catch(() => {});
     return res.status(400).json({ error: erori.join("; ") });
   }
 
-  const [result] = await pool.query(
-    `INSERT INTO poze (user_id, categorie_id, titlu, favorit, vizibilitate)
-     VALUES (?, ?, ?, ?, ?)`,
-    [req.user.id, date.categorie_id, date.titlu, date.favorit, date.vizibilitate]
-  );
+  if (!(await categorieApartineUtilizatorului(date.categorie_id, req.user.id))) {
+    await fs.unlink(req.file.path).catch(() => {});
+    return res.status(400).json({ error: "Categoria nu există" });
+  }
 
-  res.status(201).json(await getPoza(result.insertId, req.user.id));
+  const imageUrl = `/uploads/${req.file.filename}`;
+
+  try {
+    const [result] = await pool.query(
+      `INSERT INTO poze (user_id, categorie_id, titlu, descriere, image_url, favorit, vizibilitate)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [
+        req.user.id,
+        date.categorie_id,
+        date.titlu,
+        date.descriere ?? null,
+        imageUrl,
+        date.favorit,
+        date.vizibilitate,
+      ]
+    );
+
+    res.status(201).json(await getPoza(result.insertId, req.user.id));
+  } catch (err) {
+    await fs.unlink(req.file.path).catch(() => {});
+    throw err;
+  }
 });
 
-// PATCH /poze/:id
-router.patch("/:id", async (req, res) => {
+async function handleUpdatePoza(req, res) {
   const poza = await loadPoza(req, res);
-  if (!poza) return;
+  if (!poza) {
+    if (req.file) await fs.unlink(req.file.path).catch(() => {});
+    return;
+  }
 
   const { erori, date } = valideazaPoza(req.body ?? {}, { partial: true });
   if (erori.length > 0) {
+    if (req.file) await fs.unlink(req.file.path).catch(() => {});
     return res.status(400).json({ error: erori.join("; ") });
+  }
+
+  if (!(await categorieApartineUtilizatorului(date.categorie_id, req.user.id))) {
+    if (req.file) await fs.unlink(req.file.path).catch(() => {});
+    return res.status(400).json({ error: "Categoria nu există" });
+  }
+
+  if (req.file) {
+    date.image_url = `/uploads/${req.file.filename}`;
   }
 
   const coloane = Object.keys(date);
@@ -89,13 +141,26 @@ router.patch("/:id", async (req, res) => {
   }
 
   const set = coloane.map((col) => `${col} = ?`).join(", ");
-  await pool.query(
-    `UPDATE poze SET ${set} WHERE id = ? AND user_id = ?`,
-    [...coloane.map((col) => date[col]), poza.id, req.user.id]
-  );
+  try {
+    await pool.query(
+      `UPDATE poze SET ${set} WHERE id = ? AND user_id = ?`,
+      [...coloane.map((col) => date[col]), poza.id, req.user.id]
+    );
+  } catch (err) {
+    if (req.file) await fs.unlink(req.file.path).catch(() => {});
+    throw err;
+  }
+
+  if (req.file && poza.image_url) {
+    await deleteFileIfExists(poza.image_url);
+  }
 
   res.json(await getPoza(poza.id, req.user.id));
-});
+}
+
+// PATCH / PUT /poze/:id
+router.patch("/:id", upload.single("image"), handleUpdatePoza);
+router.put("/:id", upload.single("image"), handleUpdatePoza);
 
 // DELETE /poze/:id
 router.delete("/:id", async (req, res) => {
@@ -106,6 +171,8 @@ router.delete("/:id", async (req, res) => {
     poza.id,
     req.user.id,
   ]);
+  await deleteFileIfExists(poza.image_url);
+
   res.status(204).end();
 });
 

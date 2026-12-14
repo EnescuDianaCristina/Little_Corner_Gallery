@@ -37,6 +37,7 @@ Details per stage: see the ai-log/ folder.
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
 - [x] Stage 11: authentication with JWT
-- How to run:
+- [x] Stage 12: Docker Compose
+How to run:
 - cd backend && npm install && npm run dev   # terminal 1, port 3001
 - cd frontend && npm install && npm run dev  # terminal 2, port 5173

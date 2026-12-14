@@ -2,6 +2,7 @@ import { Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout.jsx";
 import ProtectedRoute from "./auth/ProtectedRoute.jsx";
 import PhotoPage from "./pages/PhotoPage.jsx";
+import AddPhotoPage from "./pages/AddPhotoPage.jsx";
 import PhotoDescriptionPage from "./pages/PhotoDescriptionPage.jsx";
 import AboutPage from "./pages/AboutPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
@@ -20,6 +21,7 @@ export default function App() {
         {/* Private: doar pentru utilizatori autentificați */}
         <Route element={<ProtectedRoute />}>
           <Route path="/" element={<PhotoPage />} />
+          <Route path="/poze/adauga" element={<AddPhotoPage />} />
           <Route path="/poze/:id" element={<PhotoDescriptionPage />} />
         </Route>
 

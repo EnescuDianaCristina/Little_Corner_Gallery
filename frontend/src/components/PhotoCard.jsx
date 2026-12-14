@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { API_URL } from "../api.js";
 import { ETICHETE_VIZIBILITATE, OPTIUNI_VIZIBILITATE } from "../constants.js";
 import styles from "./PhotoCard.module.css";
 
@@ -82,6 +83,21 @@ export default function PhotoCard({ photo, onToggleFavorit, onUpdate, onDelete }
           aria-label={`Marchează ${photo.titlu} ca favorit`}
           data-testid="item-toggle"
         />
+        {photo.image_url && (
+          <Link to={`/poze/${photo.id}`}>
+            <img
+              src={`${API_URL}${photo.image_url}`}
+              alt={photo.titlu}
+              style={{
+                width: "56px",
+                height: "56px",
+                objectFit: "cover",
+                borderRadius: "6px",
+                flexShrink: 0,
+              }}
+            />
+          </Link>
+        )}
         <div>
           <Link
             to={`/poze/${photo.id}`}

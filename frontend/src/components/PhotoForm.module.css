@@ -44,3 +44,40 @@
   height: 18px;
   accent-color: var(--accent);
 }
+
+.categoryGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.newCategoryRow {
+  display: flex;
+  gap: 8px;
+}
+
+.newCategoryRow input {
+  flex: 1;
+  min-width: 0;
+}
+
+.addCatBtn {
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.addCatBtn:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.addCatBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
