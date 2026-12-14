@@ -1,53 +1,62 @@
-import { useState } from "react";
-   import { NavLink, Outlet } from "react-router-dom";
-   import styles from "./Layout.module.css";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext.jsx";
+import styles from "./Layout.module.css";
 
-   function navClass({ isActive }) {
-     return isActive ? `${styles.link} ${styles.active}` : styles.link;
-   }
+function navClass({ isActive }) {
+  return isActive ? `${styles.link} ${styles.active}` : styles.link;
+}
 
-   function temaInitiala() {
-     return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-   }
+export default function Layout() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
-   export default function Layout() {
-     const [tema, setTema] = useState(temaInitiala);
+  function handleLogout() {
+    logout();
+    navigate("/login");
+  }
 
-     function handleTema() {
-       const noua = tema === "dark" ? "light" : "dark";
-       setTema(noua);
-       document.documentElement.dataset.theme = noua;
-     }
-
-     return (
-       <>
-         <header className={styles.header}>
-           <div className={styles.inner}>
-             <span className={styles.logo}>Photo Gallery</span>
-             <nav className={styles.nav} data-testid="nav">
-               <NavLink to="/" end className={navClass}>
-                 Galerie
-               </NavLink>
-               <NavLink to="/despre" className={navClass}>
-                 Despre
-               </NavLink>
-               <button
-                 type="button"
-                 className={styles.themeBtn}
-                 onClick={handleTema}
-                 aria-pressed={tema === "dark"}
-               >
-                 {tema === "dark" ? "Mod luminos" : "Mod întunecat"}
-               </button>
-             </nav>
-           </div>
-         </header>
-
-         <main className={styles.main}>
-           <Outlet />
-         </main>
-
-         <footer className={styles.footer}>Proiect Tehnologii Web</footer>
-       </>
-     );
-   }
+  return (
+    <>
+      <header className={styles.header}>
+        <div className={styles.inner}>
+          <span className={styles.logo}>PhotoGallery</span>
+          <nav className={styles.nav} data-testid="nav">
+            {user && (
+              <NavLink to="/" end className={navClass}>
+                Galerie
+              </NavLink>
+            )}
+            <NavLink to="/despre" className={navClass}>
+              Despre
+            </NavLink>
+            {user ? (
+              <>
+                <span className={styles.user}>{user.nume}</span>
+                <button
+                  className={styles.logout}
+                  onClick={handleLogout}
+                  data-testid="logout"
+                >
+                  Ieșire
+                </button>
+              </>
+            ) : (
+              <>
+                <NavLink to="/login" className={navClass}>
+                  Autentificare
+                </NavLink>
+                <NavLink to="/register" className={navClass}>
+                  Cont nou
+                </NavLink>
+              </>
+            )}
+          </nav>
+        </div>
+      </header>
+      <main className={styles.main}>
+        <Outlet />
+      </main>
+      <footer className={styles.footer}>Proiect Tehnologii Web</footer>
+    </>
+  );
+}

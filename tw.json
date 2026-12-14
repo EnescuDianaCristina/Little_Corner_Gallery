@@ -1,0 +1,7 @@
+{
+  "resource": "poze",
+  "title": "titlu",
+  "done": "favorit",
+  "sample": { "vizibilitate": "Public", "categorie_id": 1 },
+  "categories": "categorii"
+}

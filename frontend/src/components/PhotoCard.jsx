@@ -93,6 +93,9 @@ export default function PhotoCard({ photo, onToggleFavorit, onUpdate, onDelete }
           <span className={`badge badge-${photo.vizibilitate.toLowerCase()}`}>
             {ETICHETE_VIZIBILITATE[photo.vizibilitate] || photo.vizibilitate}
           </span>
+          {photo.categorie_nume && (
+            <span className={styles.categorie}>{photo.categorie_nume}</span>
+          )}
         </div>
       </div>
 

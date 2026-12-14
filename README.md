@@ -28,5 +28,15 @@ Details per stage: see the ai-log/ folder.
 ## Status
 - [x] Stage 1: static mockup
 - [x] Stage 2: data logic in JavaScript
-- [x] Stage 3: Vite and React project. The app now lives in `frontend/`, built with Vite. The data from stage 2 moved into the main component; the list is still printed raw.
-- How to run: cd frontend, npm install, npm run dev; Then open the address printed in the terminal (http://localhost:5173).
+- [x] Stage 3: Vite and React project
+- [x] Stage 4: components rendered from data
+- [x] Stage 5: local state and events
+- [x] Stage 6: data from a mock API
+- [x] Stage 7: form and validation
+- [x] Stage 8: routing and detail page
+- [x] Stage 9: own backend with Express
+- [x] Stage 10: MariaDB and full CRUD
+- [x] Stage 11: authentication with JWT
+- How to run:
+- cd backend && npm install && npm run dev   # terminal 1, port 3001
+- cd frontend && npm install && npm run dev  # terminal 2, port 5173

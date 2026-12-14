@@ -3,10 +3,20 @@ import { OPTIUNI_VIZIBILITATE } from "../constants.js";
 import styles from "./PhotoForm.module.css";
 
 const TITLU_MAX = 100;
+const GOL = { titlu: "", vizibilitate: "Public", categorie_id: null, favorit: false };
 
-export default function PhotoForm({ onAdd }) {
-  const [titlu, setTitlu] = useState("");
-  const [vizibilitate, setVizibilitate] = useState("Public");
+export default function PhotoForm({
+  categorii = [],
+  initial = GOL,
+  onSubmit,
+  submitLabel = "Adaugă",
+  resetDupaSalvare = true,
+  arataStatus = false,
+}) {
+  const [titlu, setTitlu] = useState(initial.titlu);
+  const [vizibilitate, setVizibilitate] = useState(initial.vizibilitate);
+  const [categorieId, setCategorieId] = useState(initial.categorie_id ?? null);
+  const [favorit, setFavorit] = useState(initial.favorit ?? false);
   const [eroare, setEroare] = useState("");
   const [trimite, setTrimite] = useState(false);
 
@@ -29,9 +39,18 @@ export default function PhotoForm({ onAdd }) {
     setTrimite(true);
 
     try {
-      await onAdd({ titlu: titlu.trim(), vizibilitate, favorit: false });
-      setTitlu("");
-      setVizibilitate("Public");
+      await onSubmit({
+        titlu: titlu.trim(),
+        vizibilitate,
+        categorie_id: categorieId,
+        favorit,
+      });
+      if (resetDupaSalvare) {
+        setTitlu(GOL.titlu);
+        setVizibilitate(GOL.vizibilitate);
+        setCategorieId(GOL.categorie_id);
+        setFavorit(GOL.favorit);
+      }
     } catch (err) {
       setEroare(err.message);
     } finally {
@@ -69,6 +88,36 @@ export default function PhotoForm({ onAdd }) {
         </select>
       </label>
 
+      <label>
+        Categorie
+        <select
+          value={categorieId ?? ""}
+          onChange={(e) =>
+            setCategorieId(e.target.value === "" ? null : Number(e.target.value))
+          }
+          data-testid="form-categorie_id"
+        >
+          <option value="">Fără categorie</option>
+          {categorii.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.nume}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      {arataStatus && (
+        <label className={styles.checkbox}>
+          <input
+            type="checkbox"
+            checked={favorit}
+            onChange={(e) => setFavorit(e.target.checked)}
+            data-testid="form-favorit"
+          />
+          Favorită
+        </label>
+      )}
+
       {eroare && (
         <p className="error" data-testid="form-error">
           {eroare}
@@ -76,7 +125,7 @@ export default function PhotoForm({ onAdd }) {
       )}
 
       <button type="submit" className="btn" disabled={trimite} data-testid="form-submit">
-        {trimite ? "Se salvează..." : "Adaugă"}
+        {trimite ? "Se salvează..." : submitLabel}
       </button>
     </form>
   );

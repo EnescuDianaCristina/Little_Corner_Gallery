@@ -77,3 +77,22 @@
     opacity: 0.8;
     padding: 24px 16px;
   }
+
+  .user {
+  padding: 0 8px;
+  font-weight: 600;
+}
+
+.logout {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 5px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.logout:hover {
+  background: var(--accent-soft);
+}
